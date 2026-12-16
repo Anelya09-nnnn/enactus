@@ -54,9 +54,11 @@
     const s = Math.min(w, h), n = m.n = s < 110 ? 21 : s < 240 ? 29 : 37, k = Math.min(2, devicePixelRatio || 1); m.c = s / n; m.k = k;
     m.cols = n; m.N = m.cols * n; m.cv.width = w * k; m.cv.height = h * k;
     m.r = new Float32Array(m.N).fill(0); m.a = new Float32Array(m.N); m.tr = new Float32Array(m.N); m.ta = new Float32Array(m.N); m.hold = new Float32Array(m.N);
-    const st = getComputedStyle(m.cv); m.ink = st.color; m.acc = st.getPropertyValue('--acc').trim() || '#ff4a1c'; m.rest = st.getPropertyValue('--dot').trim() || '#d2d2d4';
+    tint(m);
     aim(m, true); if (m.born || reduce) { m.born = true; m.r.set(m.tr); m.a.set(m.ta); m.hold.fill(0); } else if (m.on) birth(m); m.cv.classList.add('ready'); wake();
   }
+  function tint(m) { const st = getComputedStyle(m.cv); m.ink = st.color; m.acc = st.getPropertyValue('--acc').trim() || '#ff4a1c'; m.rest = st.getPropertyValue('--dot').trim() || '#d2d2d4'; }
+  addEventListener('themechange', () => { items.forEach(m => { if (m.N) { tint(m); if (m.born) draw(m, last, 0); } }); wake(); });
   function birth(m) { m.born = true; wave(m, .9); }
   // Изменение расходится кругом от центра
   function wave(m, long) { if (reduce) return m.hold.fill(0); const cx = (m.cols - 1) / 2, cy = (m.n - 1) / 2; for (let i = 0; i < m.N; i++) m.hold[i] = Math.hypot(i % m.cols - cx, (i / m.cols | 0) - cy) / m.n * long; }

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Контакты | Engineering College</title>
+<meta name="description" content="Адрес, карта, вопросы и ответы.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/scenes.css">
+<link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="expect" href="#end" blocking="render">
+<script>/* До первой отрисовки: сохранённые язык и тема */
+(function (d) { function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  var l = /[?&]lang=(en|ru)\b/.exec(location.search); l = l ? l[1] : get('ec-lang');
+  d.classList.add('js'); if (l === 'en') { d.lang = 'en'; d.classList.add('tr'); } d.dataset.theme = get('ec-theme') === 'dark' ? 'dark' : 'light'; })(document.documentElement)</script>
+</head>
+<body data-page="contacts">
+<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+
+<section class="sec" id="contacts"><div class="wrap">
+  <div class="place"><div data-view="map"></div><div class="addr"><h1 class="sweep">Контакты</h1><dl data-view="contacts"></dl></div></div>
+</div></section>
+
+<section class="sec" id="form"><div class="wrap"><div class="sec-top"><h2 class="sweep">Задайте вопрос</h2><p class="lead soft">Или напишите, что хотите поступить.</p></div>
+  <form class="form" novalidate>
+    <div class="f"><label for="name">Как вас зовут</label><input id="name" name="name" type="text" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name" role="alert"></p></div>
+    <div class="f"><label for="contact">Почта или телефон</label><input id="contact" name="contact" type="text" autocomplete="email" autocapitalize="off" aria-describedby="e-contact"><p class="err" id="e-contact" role="alert"></p></div>
+    <div class="f"><label for="topic">Тема</label><select id="topic" name="topic" aria-describedby="e-topic"><option value="">Выберите тему</option><option>Поступление</option><option>Учёба</option><option>Визит в колледж</option><option>Партнёрство и практика</option><option>Другое</option></select><p class="err" id="e-topic" role="alert"></p></div>
+    <div class="f"><label for="message">Ваш вопрос</label><textarea id="message" name="message" maxlength="1500" aria-describedby="e-message"></textarea><p class="err" id="e-message" role="alert"></p></div>
+    <div><label class="check"><input name="agree" type="checkbox" value="yes" aria-describedby="e-agree"><span>Разрешаю использовать мои контакты, чтобы ответить на вопрос</span></label><p class="err" id="e-agree" role="alert"></p></div>
+    <button class="btn" type="submit">Отправить вопрос</button><p class="err" id="e-send" role="alert"></p>
+  </form>
+</div></section>
+
+<section class="sec" id="faq"><div class="wrap side"><div class="sec-top start stick"><h2 class="sweep">Частые вопросы</h2></div><ul data-view="faq"></ul></div></section>
+
+</main>
+<script src="js/data.js"></script>
+<script src="js/en.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/main.js"></script>
+<script src="js/dots.js"></script>
+<script src="js/glow.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/scenes.js"></script>
+<i id="end" hidden></i>
+</body>
+</html>

@@ -35,29 +35,38 @@
       }
       bits += per; i++;
     }
-    if (p.length < 12) tips.push(['Добавьте длины: нужно хотя бы 12 символов, сейчас ' + p.length]); else tips.push(['Длина хорошая, символов: ' + p.length, 1]);
-    if (word) tips.push([`Уберите «${word}»: такие слова пробуют первыми`]);
-    if (seq) tips.push(['Не ставьте подряд соседние клавиши, цифры или буквы алфавита']);
-    if (rep) tips.push(['Повтор одного символа почти не усложняет пароль']);
-    if (year) tips.push(['Год легко найти в вашем профиле, замените его']);
+    if (p.length < 12) tips.push([T('Добавьте длины: нужно хотя бы 12 символов, сейчас {n}', { n: p.length })]); else tips.push([T('Длина хорошая, символов: {n}', { n: p.length }), 1]);
+    if (word) tips.push([T('Уберите «{s}»: такие слова пробуют первыми', { s: word })]);
+    if (seq) tips.push([T('Не ставьте подряд соседние клавиши, цифры или буквы алфавита')]);
+    if (rep) tips.push([T('Повтор одного символа почти не усложняет пароль')]);
+    if (year) tips.push([T('Год легко найти в вашем профиле, замените его')]);
     const kinds = [/\p{Ll}/u, /\p{Lu}/u, /\d/, /[^\p{L}\d]/u].filter(r => r.test(p)).length;
-    if (kinds < 3 && bits < 70) tips.push(['Смешайте буквы, цифры и знаки или возьмите фразу из четырёх слов']);
-    else if (kinds >= 3) tips.push(['Разные виды символов на месте', 1]);
-    if (bits < 70 && p.length >= 12 && !word && !seq && !rep && !year && kinds >= 3) tips.push(['Добавьте ещё одно случайное слово, и пароль станет надёжным']);
+    if (kinds < 3 && bits < 70) tips.push([T('Смешайте буквы, цифры и знаки или возьмите фразу из четырёх слов')]);
+    else if (kinds >= 3) tips.push([T('Разные виды символов на месте'), 1]);
+    if (bits < 70 && p.length >= 12 && !word && !seq && !rep && !year && kinds >= 3) tips.push([T('Добавьте ещё одно случайное слово, и пароль станет надёжным')]);
     return { bits, tips: tips.sort((a, b) => (a[1] || 0) - (b[1] || 0)).slice(0, 4), level: bits < 45 ? 0 : bits < 70 ? 1 : 2 };
   }
 
   const plural = (n, f) => f[n % 10 === 1 && n % 100 !== 11 ? 0 : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 1 : 2];
   // 10 миллиардов попыток в секунду: мощный компьютер с видеокартами
   function time(bits) {
+    if (LANG === 'en') return timeEn(bits);
     let s = Math.pow(2, bits - 1) / 1e10;
-    if (s < 1) return 'меньше секунды';
+    if (s < 1) return T('меньше секунды');
     for (const [k, f] of [[60, ['секунда', 'секунды', 'секунд']], [60, ['минута', 'минуты', 'минут']], [24, ['час', 'часа', 'часов']], [365, ['день', 'дня', 'дней']]]) {
       if (s < k) { s = Math.round(s); return `${s} ${plural(s, f)}`; } s /= k;
     }
     if (s < 1000) { s = Math.round(s); return `${s} ${plural(s, ['год', 'года', 'лет'])}`; }
     if (s < 1e6) { s = Math.round(s / 1000); return `${s} ${plural(s, ['тысяча', 'тысячи', 'тысяч'])} лет`; }
-    return 'больше миллиона лет';
+    return T('больше миллиона лет');
+  }
+
+  function timeEn(bits) {
+    let s = Math.pow(2, bits - 1) / 1e10; const one = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    if (s < 1) return T('меньше секунды');
+    for (const [k, w] of [[60, 'second'], [60, 'minute'], [24, 'hour'], [365, 'day']]) { if (s < k) return one(Math.round(s), w); s /= k; }
+    if (s < 1000) return one(Math.round(s), 'year');
+    return s < 1e6 ? `${Math.round(s / 1000)} thousand years` : T('больше миллиона лет');
   }
 
   // Четыре случайных слова, которые можно произнести
@@ -71,27 +80,27 @@
 
   box.className = 'pw';
   box.innerHTML = `
-    <div><label for="pw">Введите пароль для проверки</label>
-      <div class="pw-in"><input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="128" aria-describedby="pw-p"><button type="button" aria-pressed="false">Показать</button></div></div>
-    <div class="scale" aria-hidden="true"><i></i><b>Слабый</b><b>Средний</b><b>Надёжный</b></div>
+    <div><label for="pw">${T('Введите пароль для проверки')}</label>
+      <div class="pw-in"><input id="pw" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="128" aria-describedby="pw-p"><button type="button" aria-pressed="false">${T('Показать')}</button></div></div>
+    <div class="scale" aria-hidden="true"><i></i><b>${T('Слабый')}</b><b>${T('Средний')}</b><b>${T('Надёжный')}</b></div>
     <div class="verdict" role="status"></div>
     <ul class="tips"></ul>
-    <div><button type="button" class="textbtn" data-gen>Придумать надёжный пароль</button></div>
-    <p class="private" id="pw-p">Пароль никуда не отправляется и не сохраняется: проверка идёт на вашем устройстве.</p>`;
+    <div><button type="button" class="textbtn" data-gen>${T('Придумать надёжный пароль')}</button></div>
+    <p class="private" id="pw-p">${T('Пароль никуда не отправляется и не сохраняется: проверка идёт на вашем устройстве.')}</p>`;
   const $ = s => box.querySelector(s), input = $('input'), eye = $('.pw-in button'), segs = [...box.querySelectorAll('.scale b')], mark = $('.scale i'), verdict = $('.verdict'), list = $('.tips');
   let last = '';
-  function show(v) { input.type = v ? 'text' : 'password'; eye.textContent = v ? 'Скрыть' : 'Показать'; eye.setAttribute('aria-pressed', v); }
+  function show(v) { input.type = v ? 'text' : 'password'; eye.textContent = v ? T('Скрыть') : T('Показать'); eye.setAttribute('aria-pressed', v); }
   function update() {
     const p = input.value;
     box.dispatchEvent(new CustomEvent('level', { detail: p ? analyse(p).level : -1 }));
     if (!p) {
       segs.forEach(s => { s.className = ''; s.style.setProperty('--f', 0); }); mark.classList.remove('on'); list.innerHTML = ''; last = '';
-      verdict.innerHTML = '<p>Начните печатать, и шкала покажет, сколько продержится пароль. Настоящий вводить не обязательно, подойдёт похожий.</p>'; return;
+      verdict.innerHTML = `<p>${T('Начните печатать, и шкала покажет, сколько продержится пароль. Настоящий вводить не обязательно, подойдёт похожий.')}</p>`; return;
     }
     const r = analyse(p), pos = r.level === 0 ? r.bits / 45 : r.level === 1 ? 1 + (r.bits - 45) / 25 : 2 + Math.min(1, (r.bits - 70) / 25);
     segs.forEach((s, i) => { s.className = i === r.level ? 'now' : ''; s.style.setProperty('--f', Math.max(i ? 0 : .06, Math.min(1, pos - i))); });
     mark.classList.add('on'); mark.style.left = Math.max(2, Math.min(98, pos / 3 * 100)) + '%';
-    verdict.innerHTML = `<p class="h3">${['Слабый пароль', 'Средний пароль', 'Надёжный пароль'][r.level]}</p><p>Время подбора на мощном компьютере: <b>${time(r.bits)}</b>.</p>`;
+    verdict.innerHTML = `<p class="h3">${[T('Слабый пароль'), T('Средний пароль'), T('Надёжный пароль')][r.level]}</p><p>${T('Время подбора на мощном компьютере:')} <b>${time(r.bits)}</b>.</p>`;
     const key = r.tips.map(t => t[0]).join('|');
     if (key !== last) {
       list.replaceChildren(...r.tips.map(t => { const li = document.createElement('li'), s = document.createElement('span'); if (t[1]) li.className = 'ok'; s.textContent = t[0]; li.append(s); return li; })); last = key;

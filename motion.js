@@ -13,12 +13,12 @@
 
   /* ---------- Первый экран: точки, как в поле пароля, открываются в буквы ---------- */
   const title = $('.hero h1');
-  if (!reduce) {
+  if (title && !reduce) {
     const text = title.textContent.trim(); title.setAttribute('aria-label', text);
     title.innerHTML = [...text].map((c, i) => `<span class="ch" aria-hidden="true" style="--i:${i}"><span>${c}</span></span>`).join('');
     Promise.race([document.fonts.load('600 60px "Onest"', text), new Promise(r => setTimeout(r, 1200))]).then(() => requestAnimationFrame(() => title.classList.add('play')));
   }
-  const lock = $('.hero-model'); lock.addEventListener('click', () => lock.model.open(!lock.model.isOpen));
+  const lock = $('.hero-model'); if (lock) lock.addEventListener('click', () => lock.model.open(!lock.model.isOpen));
 
   /* ---------- Всё, что зависит от прокрутки ---------- */
   const jobs = [], onView = (el, f) => { const j = { el, f, on: false }; jobs.push(j); new IntersectionObserver(([e]) => { j.on = e.isIntersecting; f(el.getBoundingClientRect()); }, { rootMargin: '10% 0px' }).observe(el); };
@@ -28,8 +28,9 @@
 
   $$('.photo-wide').forEach(f => { if (!reduce) onView(f, r => f.style.setProperty('--p', clamp((innerHeight - r.top) / (innerHeight * .62)).toFixed(3))); });
 
-  const pin = $('.pin'), li = $$('.pin-list li', pin), cv = $('canvas', pin);
-  if (reduce) pin.classList.add('flat');
+  const pin = $('.pin'), li = $$('.pin-list li'), cv = $('.pin canvas');
+  if (!pin) { /* этой сцены на странице нет */ }
+  else if (reduce) pin.classList.add('flat');
   else { let at = -1; onView(pin, r => { const i = Math.floor(clamp(-r.top / (r.height - innerHeight)) * (li.length - .001)); if (i === at) return; at = i; li.forEach((l, k) => l.classList.toggle('on', k === i)); pin.dataset.side = i % 2 ? 'r' : 'l'; cv.model.set(li[i].dataset.shape); }); }
 
   /* ---------- Счётчики ---------- */

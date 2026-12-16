@@ -1,4 +1,4 @@
-/* Сцены от прокрутки: замок открывается, мысль загорается по словам, карточки раздаются, сигнал бежит по клеткам к форме. */
+/* Сцены от прокрутки: замок открывается, мысль загорается по словам, карточки раздаются, сигнал бежит по клеткам к следующей странице или к форме. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -46,11 +46,12 @@
   let pts = [], len = 0, cur = 0, raf = 0;
   function build() {
     if (innerWidth < 1200) { pts = []; return; }
-    const cell = 70, mid = document.documentElement.clientWidth / 2, L = mid - cell * 8, R = mid + cell * 8, snap = y => Math.round(y / cell) * cell, top = s => $(s).getBoundingClientRect().top + scrollY;
+    const cell = 70, mid = document.documentElement.clientWidth / 2, L = mid - cell * 8, R = mid + cell * 8, snap = y => Math.round(y / cell) * cell, top = s => s.getBoundingClientRect().top + scrollY;
     const H = document.body.offsetHeight; svg.setAttribute('height', H); svg.style.height = H + 'px';
-    // Линия меняет сторону в просветах перед этими разделами
-    const turns = ['#about', '#plan', '#quote', '#career', '#ctf', '#news', '#safety', '#password', '#phishing', '#faq', '#contacts'].map(s => snap(top(s) - 90)), form = $('#form .form').getBoundingClientRect(), end = snap(form.top + scrollY + 140);
-    let x = R; pts = [[x, snap(top('.why') + 190)]]; turns.forEach(y => { pts.push([x, y]); x = x === R ? L : R; pts.push([x, y]); }); pts.push([x, end], [x === L ? form.left : form.right, end]);
+    // Линия меняет сторону в просветах между разделами и приходит к форме, а без неё к ссылке на следующую страницу
+    const goalEl = $('#form .form:not([hidden])') || $('.next') || $('[data-page=index] .quote'); if (!goalEl) { pts = []; path.removeAttribute('d'); svg.style.display = 'none'; return; }
+    const secs = $$('main > *'), last = goalEl.closest('main > *'), turns = secs.slice(1, secs.indexOf(last) + 1).map(s => snap(top(s) - 90)), form = goalEl.getBoundingClientRect(), end = snap(form.top + scrollY + Math.min(140, form.height / 2));
+    let x = R; pts = [[x, snap(top($('.why') || secs[0]) + 190)]]; turns.forEach(y => { pts.push([x, y]); x = x === R ? L : R; pts.push([x, y]); }); pts.push([x, end], [x === L ? form.left : form.right, end]);
     const r = 18; let d = `M${pts[0]}`; len = 0;
     for (let i = 1; i < pts.length; i++) {
       const [ax, ay] = pts[i - 1], [bx, by] = pts[i], n = pts[i + 1];

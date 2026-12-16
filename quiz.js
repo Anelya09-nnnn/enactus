@@ -16,12 +16,12 @@
 
   function ask() {
     const q = deck[i];
-    root.innerHTML = `<div class="q-top"><h3 tabindex="-1">Письмо ${i + 1} из ${N}</h3><span class="soft">Верно: ${res.filter(Boolean).length}</span></div>${bar()}
-      <article class="mail enter"><span class="stamp l" aria-hidden="true">Фишинг</span><span class="stamp r" aria-hidden="true">Настоящее</span>
+    root.innerHTML = `<div class="q-top"><h3 tabindex="-1">${T('Письмо {i} из {n}', { i: i + 1, n: N })}</h3><span class="soft">${T('Верно: {n}', { n: res.filter(Boolean).length })}</span></div>${bar()}
+      <article class="mail enter"><span class="stamp l" aria-hidden="true">${T('Фишинг')}</span><span class="stamp r" aria-hidden="true">${T('Настоящее')}</span>
         <div class="mail-h"><b>${q.from}</b><span class="addr-line">${marks(q.addr)}</span><p class="subject">${marks(q.subject)}</p></div>
         <div class="mail-b">${q.text.map(t => `<p>${marks(t)}</p>`).join('')}${q.button ? `<span class="fake-btn">${q.button}</span>` : ''}${q.file ? `<span class="fake-file">${marks(q.file)}</span>` : ''}</div></article>
-      <div class="answers"><button class="btn btn--no" type="button">Фишинг</button><button class="btn btn--yes" type="button">Настоящее</button></div>
-      <p class="hint">Можно смахнуть письмо: влево фишинг, вправо настоящее</p>`;
+      <div class="answers"><button class="btn btn--no" type="button">${T('Фишинг')}</button><button class="btn btn--yes" type="button">${T('Настоящее')}</button></div>
+      <p class="hint">${T('Можно смахнуть письмо: влево фишинг, вправо настоящее')}</p>`;
     $('.btn--no').onclick = () => answer(true); $('.btn--yes').onclick = () => answer(false);
     swipe($('.mail'));
   }
@@ -34,7 +34,7 @@
     mail.classList.add('told'); mail.classList.toggle('safe', !q.phish);
     $('.q-bar').children[i].className = ok ? 'good' : 'bad'; $('.answers').remove(); $('.hint').remove();
     const e = document.createElement('div'); e.className = 'explain';
-    e.innerHTML = `<h3 class="h3 ${ok ? 'good-t' : 'bad-t'}" tabindex="-1">${ok ? 'Верно' : 'Не угадали'}: ${q.phish ? 'это фишинг' : 'письмо настоящее'}</h3><ol>${q.why.map(w => `<li>${w}</li>`).join('')}</ol><button class="btn" type="button">${i < N - 1 ? 'Следующее письмо' : 'Узнать результат'}</button>`;
+    e.innerHTML = `<h3 class="h3 ${ok ? 'good-t' : 'bad-t'}" tabindex="-1">${T(`${ok ? 'Верно' : 'Не угадали'}: ${q.phish ? 'это фишинг' : 'письмо настоящее'}`)}</h3><ol>${q.why.map(w => `<li>${w}</li>`).join('')}</ol><button class="btn" type="button">${T(i < N - 1 ? 'Следующее письмо' : 'Узнать результат')}</button>`;
     root.append(e); e.querySelector('h3').focus({ preventScroll: true });
     const b = e.getBoundingClientRect();
     if (b.bottom > innerHeight - 80) scrollBy({ top: Math.min(b.bottom - innerHeight + 90, b.top - 180), behavior: reduce ? 'auto' : 'smooth' });
@@ -51,9 +51,9 @@
     const [t, p] = k === N ? ['Вас не провести', 'Ни одной ошибки. Покажите квиз тем, кто чаще верит письмам.']
       : k >= N * .6 ? ['Хороший глаз', 'Основные приёмы вы видите. Осталось не спешить с похожими адресами.']
         : ['Есть что потренировать', 'Ошибиться здесь безопасно. Прочитайте советы и попробуйте ещё раз.'];
-    root.innerHTML = `${bar()}<p class="score">${k}/${N}</p><h3 class="big" tabindex="-1">${t}</h3><p class="lead">${p}</p>
-      ${missed.length ? `<h4>На чём вы ошиблись</h4><ul class="misses">${missed.map(m => `<li><b>${m.from}.</b> ${m.why[0]}</li>`).join('')}</ul>` : ''}
-      <div class="btns" style="margin-top:30px"><button class="btn" type="button">Пройти ещё раз</button><a class="btn btn--line" href="#safety">Читать советы</a></div>`;
+    root.innerHTML = `${bar()}<p class="score">${k}/${N}</p><h3 class="big" tabindex="-1">${T(t)}</h3><p class="lead">${T(p)}</p>
+      ${missed.length ? `<h4>${T('На чём вы ошиблись')}</h4><ul class="misses">${missed.map(m => `<li><b>${m.from}.</b> ${m.why[0]}</li>`).join('')}</ul>` : ''}
+      <div class="btns" style="margin-top:30px"><button class="btn" type="button">${T('Пройти ещё раз')}</button><a class="btn btn--line" href="safety.html">${T('Читать советы')}</a></div>`;
     $('button').onclick = () => { start(); toTop(); };
   }
 

@@ -15,15 +15,15 @@ window.SITE = {
     formEndpoint: ''
   },
 
-  /* Разделы в верхнем меню. id совпадает с id раздела в index.html. */
+  /* Страницы в верхнем меню: id это имя файла без .html. icon и text видны в списке на главной. */
   nav: [
-    { id: 'about', label: 'О направлении' },
-    { id: 'plan', label: 'Учебный план' },
-    { id: 'career', label: 'Карьера' },
-    { id: 'ctf', label: 'CTF' },
-    { id: 'news', label: 'Новости' },
-    { id: 'safety', label: 'Безопасность' },
-    { id: 'contacts', label: 'Контакты' }
+    { id: 'about', label: 'О направлении', icon: 'mesh', text: 'Что умеет выпускник.' },
+    { id: 'plan', label: 'Учебный план', icon: 'chip', text: 'Три курса, от основ до своего проекта.' },
+    { id: 'career', label: 'Карьера', icon: 'monitor', text: 'Кем работают выпускники и где проходят стажировки.' },
+    { id: 'ctf', label: 'CTF', icon: 'cup', text: 'Турниры и достижения студентов.' },
+    { id: 'news', label: 'Новости', icon: 'globe', text: 'Что происходит в колледже.' },
+    { id: 'safety', label: 'Безопасность', icon: 'key', text: 'Советы, проверка пароля и квиз о фишинге.' },
+    { id: 'contacts', label: 'Контакты', icon: 'mail', text: 'Адрес, карта, вопросы и ответы.' }
   ],
 
   /* Темы курсов. */
